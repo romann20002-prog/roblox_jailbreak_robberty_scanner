@@ -211,7 +211,7 @@ local PROVIDERS = {
     { id = "workink",     label = "Work.ink",    enabled = true,  image = "https://work.ink/favicon.png" },
     { id = "lootlabs",    label = "Lootlabs",    enabled = true,  image = "https://creators.lootlabs.gg/assets/svg/logo.svg" },
 }
-local DURATIONS = { 24, 48, 72 }
+local DURATIONS = { 24, 48, 123 }
 
 local provider = nil
 for _, p in ipairs(PROVIDERS) do
