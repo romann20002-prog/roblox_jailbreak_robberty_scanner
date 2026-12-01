@@ -141,7 +141,7 @@ end
 local function runScript(src)
     local f, err = loadstring(src)
     if not f then
-        warn("[KeyLoader] Error 2")
+        warn("[KeyLoader] Error 2: " .. tostring(err) .. " | starts with: " .. src:sub(1, 80):gsub("%s+", " "))
         return false
     end
     task.spawn(f)
