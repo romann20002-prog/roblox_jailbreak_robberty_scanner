@@ -141,7 +141,7 @@ end
 local function runScript(src)
     local f, err = loadstring(src)
     if not f then
-        warn("[KeyLoader] Error 2: " .. tostring(err) .. " | starts with: " .. src:sub(1, 80):gsub("%s+", " "))
+        warn("[KeyLoader] Error 2")
         return false
     end
     task.spawn(f)
@@ -207,9 +207,9 @@ make("TextLabel", {
 }, frame)
 
 local PROVIDERS = {
-    { id = "linkvertise", label = "Linkvertise", enabled = false,  image = "https://consumersiteimages.trustpilot.net/business-units/5fada0839a033e00010810e6-198x149-1x.jpg" },
-    { id = "workink",     label = "Work.ink",    enabled = false,  image = "https://work.ink/favicon.png" },
-    { id = "lootlabs",    label = "Lootlabs",    enabled = false,  image = "https://creators.lootlabs.gg/assets/svg/logo.svg" },
+    { id = "linkvertise", label = "Linkvertise", enabled = true,  image = "https://consumersiteimages.trustpilot.net/business-units/5fada0839a033e00010810e6-198x149-1x.jpg" },
+    { id = "workink",     label = "Work.ink",    enabled = true,  image = "https://work.ink/favicon.png" },
+    { id = "lootlabs",    label = "Lootlabs",    enabled = true,  image = "https://creators.lootlabs.gg/assets/svg/logo.svg" },
 }
 local DURATIONS = { 24, 48, 72 }
 
