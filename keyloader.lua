@@ -10,6 +10,10 @@ local CONFIG = {
     KEY_FILE   = "key.txt",
 }
 
+local ALLOWED_PLACES = {
+    [606849621] = true,
+}
+
 local BASE = (CONFIG.WORKER_URL:gsub("/+$", ""))
 
 local HttpService = game:GetService("HttpService")
@@ -18,6 +22,67 @@ local LP          = Players.LocalPlayer
 local req = (syn and syn.request) or http_request or request
 
 if not game:IsLoaded() then game.Loaded:Wait() end
+
+if not ALLOWED_PLACES[game.PlaceId] then
+    local errGui = Instance.new("ScreenGui")
+    errGui.Name = "KeyLoaderGui"
+    errGui.ResetOnSpawn = false
+    errGui.DisplayOrder = 1000
+    local errParent
+    pcall(function() errParent = (gethui and gethui()) or game:GetService("CoreGui") end)
+    local errOk = errParent and pcall(function() errGui.Parent = errParent end)
+    if not errOk then errGui.Parent = LP:WaitForChild("PlayerGui") end
+
+    local errFrame = Instance.new("Frame")
+    errFrame.Size = UDim2.fromOffset(300, 140)
+    errFrame.Position = UDim2.new(0.5, -150, 0.5, -70)
+    errFrame.BackgroundColor3 = Color3.fromRGB(28, 30, 36)
+    errFrame.BorderSizePixel = 0
+    errFrame.Active = true
+    errFrame.Draggable = true
+    errFrame.Parent = errGui
+    Instance.new("UICorner", errFrame).CornerRadius = UDim.new(0, 8)
+
+    local errTitle = Instance.new("TextLabel")
+    errTitle.Size = UDim2.new(1, -20, 0, 28)
+    errTitle.Position = UDim2.fromOffset(10, 0)
+    errTitle.BackgroundTransparency = 1
+    errTitle.Text = "Wrong game"
+    errTitle.TextColor3 = Color3.fromRGB(255, 120, 120)
+    errTitle.Font = Enum.Font.GothamBold
+    errTitle.TextSize = 14
+    errTitle.TextXAlignment = Enum.TextXAlignment.Left
+    errTitle.Parent = errFrame
+
+    local errText = Instance.new("TextLabel")
+    errText.Size = UDim2.new(1, -20, 0, 50)
+    errText.Position = UDim2.fromOffset(10, 32)
+    errText.BackgroundTransparency = 1
+    errText.Text = "This script does not work in this game. Join the supported game and inject it again."
+    errText.TextColor3 = Color3.fromRGB(200, 200, 210)
+    errText.Font = Enum.Font.Gotham
+    errText.TextSize = 12
+    errText.TextWrapped = true
+    errText.TextXAlignment = Enum.TextXAlignment.Left
+    errText.TextYAlignment = Enum.TextYAlignment.Top
+    errText.Parent = errFrame
+
+    local errClose = Instance.new("TextButton")
+    errClose.Size = UDim2.new(1, -20, 0, 32)
+    errClose.Position = UDim2.new(0, 10, 1, -42)
+    errClose.BackgroundColor3 = Color3.fromRGB(180, 60, 60)
+    errClose.Text = "Close"
+    errClose.TextColor3 = Color3.new(1, 1, 1)
+    errClose.Font = Enum.Font.GothamBold
+    errClose.TextSize = 13
+    errClose.BorderSizePixel = 0
+    errClose.Parent = errFrame
+    Instance.new("UICorner", errClose).CornerRadius = UDim.new(0, 6)
+    errClose.MouseButton1Click:Connect(function()
+        errGui:Destroy()
+    end)
+    return
+end
 
 local folderOk = false
 pcall(function()
