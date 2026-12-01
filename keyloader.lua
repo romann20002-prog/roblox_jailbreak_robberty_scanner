@@ -10,6 +10,7 @@ local CONFIG = {
     KEY_FILE   = "key.txt",
 }
 
+
 local ALLOWED_PLACES = {
     [606849621] = true,
 }
