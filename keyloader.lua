@@ -96,10 +96,13 @@ local function P(name)
 end
 
 local function readKey()
-    local ok, data = pcall(readfile, P(GAME.keyFile))
-    if ok and type(data) == "string" then
-        data = data:gsub("%s+", "")
-        if data ~= "" then return data end
+    -- другий шлях (без папки): якщо папку не вдалося створити під час збереження, ключ лежить у корені workspace
+    for _, path in ipairs({ P(GAME.keyFile), GAME.keyFile }) do
+        local ok, data = pcall(readfile, path)
+        if ok and type(data) == "string" then
+            data = data:gsub("^\239\187\191", ""):gsub("%s+", "") -- прибираємо BOM і пробіли
+            if data ~= "" then return data end
+        end
     end
     return nil
 end
@@ -149,11 +152,26 @@ local function runScript(src)
     return true
 end
 
+-- Остаточні відмови сервера: повторювати запит немає сенсу. Усе інше (мережа, сервер) пробуємо 3 рази.
+local FINAL_REJECT = {
+    ["Wrong IP"] = true, ["Key expired"] = true, ["Invalid or expired key"] = true,
+    ["Wrong HWID"] = true, ["Wrong key or HWID"] = true, ["Could not detect your IP"] = true,
+}
+local startNotice = nil -- чому збережений ключ не спрацював (показується у вікні)
 do
     local saved = readKey()
     if saved then
-        local src = fetchScript(saved)
-        if src and runScript(src) then return end
+        for attempt = 1, 3 do
+            local src, reason = fetchScript(saved)
+            if src then
+                if runScript(src) then return end
+                startNotice = "Script failed to load, try again"
+                break
+            end
+            startNotice = reason
+            if FINAL_REJECT[reason] then break end
+            if attempt < 3 then task.wait(2) end
+        end
     end
 end
 
@@ -375,6 +393,12 @@ refreshProviders()
 
 if not provider then
     setStatus("All providers are temporarily unavailable. Try again later.")
+elseif startNotice and startNotice ~= "" then
+    if startNotice == "Wrong IP" then
+        setStatus("Wrong IP: your saved key works only from the IP it was created on. Get a new key or connect from the same network.")
+    else
+        setStatus("Saved key rejected: " .. startNotice)
+    end
 end
 
 closeBtn.MouseButton1Click:Connect(function()
