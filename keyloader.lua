@@ -6,13 +6,14 @@ env.KeyLoaderJob = game.JobId
 
 local CONFIG = {
     WORKER_URL = "https://keysystem-eight-gray.vercel.app/",
-    FOLDER     = "Scanner",
-    KEY_FILE   = "key.txt",
 }
 
-local ALLOWED_PLACES = {
-    [606849621] = true,
+local GAMES = {
+    [606849621]       = { id = "jailbreak", name = "Jailbreak", keyFile = "key.txt",     folder = "Scanner" },
+    [104067066727140] = { id = "vox",       name = "Vox Seas",  keyFile = "key_vox.txt", folder = "Boss_finder" },
 }
+local GAME = GAMES[game.PlaceId]
+local DISCORD_INVITE = ""
 
 local BASE = (CONFIG.WORKER_URL:gsub("/+$", ""))
 
@@ -23,7 +24,7 @@ local req = (syn and syn.request) or http_request or request
 
 if not game:IsLoaded() then game.Loaded:Wait() end
 
-if not ALLOWED_PLACES[game.PlaceId] then
+if not GAME then
     local errGui = Instance.new("ScreenGui")
     errGui.Name = "KeyLoaderGui"
     errGui.ResetOnSpawn = false
@@ -86,16 +87,16 @@ end
 
 local folderOk = false
 pcall(function()
-    if isfolder and not isfolder(CONFIG.FOLDER) then makefolder(CONFIG.FOLDER) end
-    folderOk = isfolder and isfolder(CONFIG.FOLDER) or false
+    if isfolder and not isfolder(GAME.folder) then makefolder(GAME.folder) end
+    folderOk = isfolder and isfolder(GAME.folder) or false
 end)
 
 local function P(name)
-    return folderOk and (CONFIG.FOLDER .. "/" .. name) or name
+    return folderOk and (GAME.folder .. "/" .. name) or name
 end
 
 local function readKey()
-    local ok, data = pcall(readfile, P(CONFIG.KEY_FILE))
+    local ok, data = pcall(readfile, P(GAME.keyFile))
     if ok and type(data) == "string" then
         data = data:gsub("%s+", "")
         if data ~= "" then return data end
@@ -104,7 +105,7 @@ local function readKey()
 end
 
 local function saveKey(key)
-    pcall(writefile, P(CONFIG.KEY_FILE), key)
+    pcall(writefile, P(GAME.keyFile), key)
 end
 
 local function getHwid()
@@ -126,7 +127,7 @@ local function fetchScript(key)
             Url = BASE .. "/api/script",
             Method = "POST",
             Headers = { ["Content-Type"] = "application/json" },
-            Body = HttpService:JSONEncode({ key = key, hwid = HWID }),
+            Body = HttpService:JSONEncode({ key = key, hwid = HWID, game = GAME.id }),
         })
     end)
     if not ok or type(res) ~= "table" then return nil, "Server is down right now, try again later" end
@@ -181,18 +182,27 @@ do
 end
 
 local frame = make("Frame", {
-    Size = UDim2.fromOffset(300, 342),
-    Position = UDim2.new(0.5, -150, 0.5, -171),
+    Size = UDim2.fromOffset(300, 362),
+    Position = UDim2.new(0.5, -150, 0.5, -181),
     BackgroundColor3 = Color3.fromRGB(28, 30, 36),
     BorderSizePixel = 0, Active = true, Draggable = true,
 }, gui)
 make("UICorner", { CornerRadius = UDim.new(0, 8) }, frame)
 
 make("TextLabel", {
-    Size = UDim2.new(1, -50, 0, 28), Position = UDim2.fromOffset(10, 0),
+    Size = UDim2.fromOffset(115, 28), Position = UDim2.fromOffset(10, 0),
     BackgroundTransparency = 1, Text = "🔑 Key System", TextColor3 = white,
     Font = Enum.Font.GothamBold, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left,
 }, frame)
+
+local discordBtn = make("TextButton", {
+    Size = UDim2.fromOffset(120, 20), Position = UDim2.fromOffset(130, 4),
+    BackgroundColor3 = Color3.fromRGB(88, 101, 242), TextColor3 = white,
+    Text = DISCORD_INVITE ~= "" and DISCORD_INVITE or "Discord",
+    Font = Enum.Font.GothamBold, TextSize = 10, BorderSizePixel = 0,
+    TextTruncate = Enum.TextTruncate.AtEnd,
+}, frame)
+make("UICorner", { CornerRadius = UDim.new(0, 5) }, discordBtn)
 
 local closeBtn = make("TextButton", {
     Size = UDim2.fromOffset(28, 22), Position = UDim2.new(1, -34, 0, 3),
@@ -202,7 +212,7 @@ local closeBtn = make("TextButton", {
 
 make("TextLabel", {
     Size = UDim2.fromOffset(280, 16), Position = UDim2.fromOffset(10, 34),
-    BackgroundTransparency = 1, Text = "Get your key via:", TextColor3 = Color3.fromRGB(180, 180, 190),
+    BackgroundTransparency = 1, Text = "Get your " .. GAME.name .. " key via:", TextColor3 = Color3.fromRGB(180, 180, 190),
     Font = Enum.Font.GothamBold, TextSize = 11, TextXAlignment = Enum.TextXAlignment.Left,
 }, frame)
 
@@ -227,7 +237,7 @@ local linkBox, statusLabel
 local setStatus = function() end
 
 local function currentLink()
-    return ("%s/start?hwid=%s&p=%s&h=%d"):format(BASE, HWID, provider, hours)
+    return ("%s/start?hwid=%s&p=%s&h=%d&g=%s"):format(BASE, HWID, provider, hours, GAME.id)
 end
 
 local function refreshProviders()
@@ -352,6 +362,13 @@ make("TextLabel", {
     Text = "HWID: " .. HWID:sub(1, 8) .. "...",
 }, frame)
 
+make("TextLabel", {
+    Size = UDim2.fromOffset(280, 16), Position = UDim2.fromOffset(10, 340),
+    BackgroundTransparency = 1, TextColor3 = Color3.fromRGB(240, 180, 80),
+    Font = Enum.Font.GothamBold, TextSize = 10, TextXAlignment = Enum.TextXAlignment.Left,
+    Text = "Using your main account is not recommended",
+}, frame)
+
 setStatus = function(t) statusLabel.Text = tostring(t) end
 
 refreshProviders()
@@ -362,6 +379,17 @@ end
 
 closeBtn.MouseButton1Click:Connect(function()
     gui:Destroy()
+end)
+
+discordBtn.MouseButton1Click:Connect(function()
+    if DISCORD_INVITE == "" then
+        setStatus("Discord invite is not set yet")
+        return
+    end
+    local clip = setclipboard or toclipboard or (syn and syn.write_clipboard)
+    local copied = false
+    if clip then copied = pcall(clip, DISCORD_INVITE) end
+    setStatus(copied and "Discord link copied!" or ("Copy manually: " .. DISCORD_INVITE))
 end)
 
 linkBtn.MouseButton1Click:Connect(function()
