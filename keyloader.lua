@@ -13,7 +13,7 @@ local GAMES = {
     [104067066727140] = { id = "vox",       name = "Vox Seas",  keyFile = "key_vox.txt", folder = "Boss_finder" },
 }
 local GAME = GAMES[game.PlaceId]
-local DISCORD_INVITE = ""
+local DISCORD_INVITE = "https://discord.gg/qhR6ZRTstX"
 
 local BASE = (CONFIG.WORKER_URL:gsub("/+$", ""))
 
