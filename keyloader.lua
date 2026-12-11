@@ -13,7 +13,6 @@ local GAMES = {
     [104067066727140] = { id = "vox",       name = "Vox Seas",  keyFile = "key_vox.txt", folder = "Boss_finder" },
 }
 local GAME = GAMES[game.PlaceId]
-local DISCORD_INVITE = "https://discord.gg/qhR6ZRTstX"
 
 local BASE = (CONFIG.WORKER_URL:gsub("/+$", ""))
 
@@ -213,15 +212,6 @@ make("TextLabel", {
     Font = Enum.Font.GothamBold, TextSize = 14, TextXAlignment = Enum.TextXAlignment.Left,
 }, frame)
 
-local discordBtn = make("TextButton", {
-    Size = UDim2.fromOffset(120, 20), Position = UDim2.fromOffset(130, 4),
-    BackgroundColor3 = Color3.fromRGB(88, 101, 242), TextColor3 = white,
-    Text = DISCORD_INVITE ~= "" and DISCORD_INVITE or "Discord",
-    Font = Enum.Font.GothamBold, TextSize = 10, BorderSizePixel = 0,
-    TextTruncate = Enum.TextTruncate.AtEnd,
-}, frame)
-make("UICorner", { CornerRadius = UDim.new(0, 5) }, discordBtn)
-
 local closeBtn = make("TextButton", {
     Size = UDim2.fromOffset(28, 22), Position = UDim2.new(1, -34, 0, 3),
     BackgroundColor3 = Color3.fromRGB(180, 60, 60), Text = "X", TextColor3 = white,
@@ -403,17 +393,6 @@ end
 
 closeBtn.MouseButton1Click:Connect(function()
     gui:Destroy()
-end)
-
-discordBtn.MouseButton1Click:Connect(function()
-    if DISCORD_INVITE == "" then
-        setStatus("Discord invite is not set yet")
-        return
-    end
-    local clip = setclipboard or toclipboard or (syn and syn.write_clipboard)
-    local copied = false
-    if clip then copied = pcall(clip, DISCORD_INVITE) end
-    setStatus(copied and "Discord link copied!" or ("Copy manually: " .. DISCORD_INVITE))
 end)
 
 linkBtn.MouseButton1Click:Connect(function()
